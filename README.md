@@ -1,58 +1,171 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Finanzas Personales
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web de control de finanzas personales desarrollada con **Laravel** bajo el patrón **MVC**. Permite registrar ingresos y gastos, definir presupuestos mensuales por categoría, crear metas de ahorro y consultar reportes con gráficas.
 
-## About Laravel
+## Módulos
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Autenticación y perfil:** registro, inicio de sesión, cambio de contraseña y preferencia de moneda (MXN, USD, EUR).
+- **Categorías y transacciones:** CRUD completo con filtros por fecha, categoría y tipo, y paginación.
+- **Presupuestos:** límite mensual por categoría con indicador de porcentaje consumido.
+- **Metas de ahorro:** objetivos con fecha límite y abonos con progreso porcentual.
+- **Reportes:** resumen mensual (ingresos vs. gastos vs. ahorro neto) y gráficas estadísticas.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Cada usuario solo puede ver y modificar su propia información (aislamiento mediante Policies).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tecnologías
 
-## Learning Laravel
+- PHP 8.2 o superior
+- Laravel 11 (o la versión indicada en `composer.json`)
+- MariaDB / MySQL
+- Blade + Tailwind CSS (Laravel Breeze) + Vite
+- Chart.js para las gráficas
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requisitos previos
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Instala lo siguiente antes de comenzar:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Herramienta | Versión recomendada | Verificar con |
+|---|---|---|
+| PHP | 8.2 o superior | `php -v` |
+| Composer | 2.x | `composer -V` |
+| Node.js y npm | 18 o superior | `node -v` y `npm -v` |
+| MariaDB o MySQL | MariaDB 10.6+ / MySQL 8+ | `mysql --version` |
+| Git | cualquiera | `git --version` |
 
-## Agentic Development
+Extensiones de PHP necesarias: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`. Puedes revisar las activas con `php -m`.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+> En Windows, una opción sencilla para tener PHP, MariaDB y Apache/Nginx juntos es XAMPP o Laragon. Asegúrate de que `php` y `composer` estén en el PATH.
+
+## Instalación
+
+### 1. Clonar el repositorio
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <URL_DEL_REPOSITORIO>
+cd <NOMBRE_DE_LA_CARPETA>
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Instalar dependencias
 
-## Contributing
+```bash
+composer install
+npm install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Configurar el entorno
 
-## Code of Conduct
+Copia el archivo de ejemplo y genera la clave de la aplicación:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+# Linux / macOS
+cp .env.example .env
 
-## Security Vulnerabilities
+# Windows (CMD o PowerShell)
+copy .env.example .env
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+php artisan key:generate
+```
 
-## License
+### 4. Crear la base de datos
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Entra a MariaDB/MySQL:
+
+```bash
+mysql -u root -p
+```
+
+Y ejecuta:
+
+```sql
+CREATE DATABASE FinanzasApp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+### 5. Configurar la conexión en `.env`
+
+Edita el archivo `.env` con tus datos:
+
+```env
+DB_CONNECTION=mariadb
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=FinanzasApp
+DB_USERNAME=root
+DB_PASSWORD=tu_password
+```
+
+> Si tu versión de Laravel no reconoce `mariadb`, usa `DB_CONNECTION=mysql`.
+
+### 6. Ejecutar las migraciones
+
+```bash
+php artisan migrate
+```
+
+Esto crea todas las tablas: `users`, `categorias`, `transacciones`, `presupuestos`, `metas_ahorro`, `abonos_meta` y las tablas internas de Laravel.
+
+Para reconstruir la base de datos desde cero (borra todos los datos):
+
+```bash
+php artisan migrate:fresh
+```
+
+## Ejecutar el sistema en desarrollo
+
+Necesitas **MariaDB activo** y dos procesos, cada uno en su propia terminal:
+
+```bash
+# Terminal 1: servidor de Laravel
+php artisan serve
+
+# Terminal 2: compilación de estilos y JS (Vite)
+npm run dev
+```
+
+Alternativa con un solo comando (si el proyecto incluye el script):
+
+```bash
+composer run dev
+```
+
+Abre el navegador en <http://localhost:8000>, crea una cuenta desde **Register** y comienza a usar la aplicación.
+
+## Compilar para producción o demostración
+
+```bash
+npm run build
+```
+
+Genera los archivos finales en `public/build`, por lo que ya no necesitas `npm run dev`.
+
+## Solución de problemas
+
+| Problema | Solución |
+|---|---|
+| La página se ve sin estilos o aparece `Vite manifest not found` | Ejecuta `npm run dev` o `npm run build`. |
+| `SQLSTATE[HY000] [1049] Unknown database` | La base de datos no existe. Revisa el paso 4 y el nombre en `DB_DATABASE`. |
+| `SQLSTATE[HY000] [1045] Access denied` | Usuario o contraseña incorrectos en `.env`. |
+| `SQLSTATE[HY000] [2002] Connection refused` | MariaDB no está corriendo o el puerto es distinto. |
+| `No application encryption key has been specified` | Ejecuta `php artisan key:generate`. |
+| Cambios en `.env` que no se reflejan | Ejecuta `php artisan config:clear`. |
+| Error de permisos en `storage` o `bootstrap/cache` (Linux/macOS) | `chmod -R 775 storage bootstrap/cache` |
+
+## Estructura principal
+
+```
+app/
+├── Http/
+│   ├── Controllers/     # Controladores de recursos (lógica de negocio)
+│   └── Requests/        # Form Requests (validación)
+├── Models/              # Modelos Eloquent y relaciones
+└── Policies/            # Autorización: aislamiento de datos por usuario
+database/
+└── migrations/          # Esquema de la base de datos
+resources/
+└── views/               # Plantillas Blade
+routes/
+└── web.php              # Rutas de la aplicación
+```
+
+## Autor
+
+<Tu nombre> — <Materia / Grupo> — <Año>

@@ -12,7 +12,7 @@ class TransaccionController extends Controller
 
     public function index(Request $request)
     {
-        $filtros = $request->only(['desde', 'hasta', 'categoria_id', 'tipo']);
+        $filtros = $request->only(['desde', 'hasta', 'categoria_id', 'tipo', 'buscar', 'mes']);
 
         $transacciones = $request->user()->transacciones()
             ->with('categoria')

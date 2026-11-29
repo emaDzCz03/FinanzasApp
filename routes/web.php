@@ -8,12 +8,11 @@ use App\Http\Controllers\PresupuestoController;
 use App\Http\Controllers\MetaAhorroController;
 use App\Http\Controllers\AbonoMetaController;
 use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\DashboardController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/login');
 
-Route::get('/dashboard', fn () => redirect()->route('reportes.index'))
+Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
@@ -40,7 +39,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('transacciones', TransaccionController::class)
         ->parameters(['transacciones' => 'transaccion'])
-        ->except('show');
+        ->except(['show', 'create']);
 
 
 

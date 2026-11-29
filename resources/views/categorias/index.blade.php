@@ -1,57 +1,39 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Categorías</h2>
+    <x-slot name="header">Categorías</x-slot>
+    <x-slot name="actions">
+        <a href="{{ route('categorias.create') }}" class="btn-primary">+ Nueva categoría</a>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+    @if ($errors->any())
+        <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-rojo">{{ $errors->first() }}</div>
+    @endif
 
-                @if (session('status'))
-                    <div class="mb-4 p-3 bg-green-100 text-green-800 rounded">{{ session('status') }}</div>
-                @endif
-                @if ($errors->any())
-                    <div class="mb-4 p-3 bg-red-100 text-red-800 rounded">{{ $errors->first() }}</div>
-                @endif
+    <div class="card p-4 sm:p-6 max-w-3xl">
+        @forelse ($categorias as $categoria)
+            <div class="flex items-center justify-between gap-4 py-3 border-b border-gray-100 last:border-0">
+                <div class="flex items-center gap-3">
+                    <p class="font-medium">{{ $categoria->nombre }}</p>
+                    <span @class([
+                        'rounded-full px-2.5 py-0.5 text-xs font-medium',
+                        'bg-brand-soft text-brand-dark' => $categoria->tipo === 'ingreso',
+                        'bg-red-50 text-rojo' => $categoria->tipo !== 'ingreso',
+                    ])>{{ ucfirst($categoria->tipo) }}</span>
+                </div>
 
-                <a href="{{ route('categorias.create') }}"
-                   class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded">Nueva categoría</a>
-
-                <table class="w-full text-left">
-                    <thead>
-                        <tr class="border-b">
-                            <th class="py-2">Nombre</th>
-                            <th>Tipo</th>
-                            <th class="text-right">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($categorias as $categoria)
-                            <tr class="border-b">
-                                <td class="py-2">{{ $categoria->nombre }}</td>
-                                <td>
-                                    <span class="px-2 py-1 rounded text-sm
-                                        {{ $categoria->tipo === 'ingreso' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                        {{ ucfirst($categoria->tipo) }}
-                                    </span>
-                                </td>
-                                <td class="text-right">
-                                    <a href="{{ route('categorias.edit', $categoria) }}" class="text-blue-600 mr-3">Editar</a>
-                                    <form action="{{ route('categorias.destroy', $categoria) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('¿Eliminar esta categoría?')">
-                                        @csrf @method('DELETE')
-                                        <button class="text-red-600">Eliminar</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="3" class="py-4 text-gray-500">Aún no tienes categorías.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-
-                <div class="mt-4">{{ $categorias->links() }}</div>
+                <div class="flex gap-3 text-xs">
+                    <a href="{{ route('categorias.edit', $categoria) }}" class="text-gray-500 hover:text-brand">Editar</a>
+                    <form action="{{ route('categorias.destroy', $categoria) }}" method="POST"
+                          onsubmit="return confirm('¿Eliminar esta categoría?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="text-gray-500 hover:text-rojo">Eliminar</button>
+                    </form>
+                </div>
             </div>
-        </div>
+        @empty
+            <p class="py-8 text-center text-gray-500">Aún no tienes categorías.</p>
+        @endforelse
+
+        <div class="mt-4">{{ $categorias->links() }}</div>
     </div>
 </x-app-layout>

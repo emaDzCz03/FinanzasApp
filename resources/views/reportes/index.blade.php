@@ -5,80 +5,61 @@
 @endphp
 
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Reportes</h2>
+    <x-slot name="header">Reportes</x-slot>
+    <x-slot name="actions">
+        <form method="GET" action="{{ route('reportes.index') }}" class="flex items-center gap-2">
+            <select name="mes" class="field !w-auto py-2" aria-label="Mes">
+                @foreach ($meses as $num => $nombre)
+                    <option value="{{ $num }}" @selected($mes == $num)>{{ $nombre }}</option>
+                @endforeach
+            </select>
+            <input type="number" name="anio" value="{{ $anio }}" class="field !w-24 py-2" aria-label="Año">
+            <button type="submit" class="btn-outline py-2">Ver</button>
+        </form>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
+    <p class="-mt-3 mb-5 text-sm text-gray-500">{{ $meses[$mes] }} {{ $anio }} · montos en {{ $moneda }}</p>
 
-            {{-- Selector de periodo --}}
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <form method="GET" action="{{ route('reportes.index') }}" class="flex flex-wrap items-end gap-3">
-                    <div>
-                        <x-input-label for="mes" value="Mes" />
-                        <select id="mes" name="mes" class="block border-gray-300 rounded-md shadow-sm">
-                            @foreach ($meses as $num => $nombre)
-                                <option value="{{ $num }}" @selected($mes == $num)>{{ $nombre }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <x-input-label for="anio" value="Año" />
-                        <x-text-input id="anio" name="anio" type="number" class="block w-28" :value="$anio" />
-                    </div>
-                    <x-primary-button>Ver</x-primary-button>
-                </form>
-            </div>
+    {{-- Resumen mensual --}}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card p-5">
+            <p class="text-sm text-gray-500">Ingresos</p>
+            <p class="mt-1 text-3xl font-bold text-brand">${{ number_format($ingresos, 2) }}</p>
+        </div>
 
-            {{-- Resumen mensual --}}
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Ingresos</p>
-                    <p class="text-2xl font-semibold text-green-700">${{ number_format($ingresos, 2) }}</p>
-                    <p class="text-xs text-gray-400">{{ $moneda }}</p>
-                </div>
-                <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Gastos</p>
-                    <p class="text-2xl font-semibold text-red-700">${{ number_format($gastos, 2) }}</p>
-                    <p class="text-xs text-gray-400">{{ $moneda }}</p>
-                </div>
-                <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Ahorro neto</p>
-                    <p class="text-2xl font-semibold {{ $ahorroNeto >= 0 ? 'text-blue-700' : 'text-red-700' }}">
-                        {{ $ahorroNeto < 0 ? '-' : '' }}${{ number_format(abs($ahorroNeto), 2) }}
-                    </p>
-                    <p class="text-xs text-gray-400">
-                        @if ($ingresos > 0)
-                            {{ round($ahorroNeto / $ingresos * 100, 1) }}% de tus ingresos
-                        @else
-                            {{ $moneda }}
-                        @endif
-                    </p>
-                </div>
-                <div class="bg-white shadow-sm sm:rounded-lg p-5">
-                    <p class="text-sm text-gray-500">Abonado a metas</p>
-                    <p class="text-2xl font-semibold text-gray-800">${{ number_format($abonado, 2) }}</p>
-                    <p class="text-xs text-gray-400">{{ $moneda }} en {{ $meses[$mes] }}</p>
-                </div>
-            </div>
+        <div class="card p-5">
+            <p class="text-sm text-gray-500">Gastos</p>
+            <p class="mt-1 text-3xl font-bold text-rojo">${{ number_format($gastos, 2) }}</p>
+        </div>
 
-            {{-- Gráficas --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium mb-4">Gastos por categoría · {{ $meses[$mes] }} {{ $anio }}</h3>
-                    @if ($pastel->isEmpty())
-                        <p class="text-gray-500">No hay gastos registrados en este mes.</p>
-                    @else
-                        <div class="relative h-72"><canvas id="graficaPastel"></canvas></div>
-                    @endif
-                </div>
+        <div class="card p-5">
+            <p class="text-sm text-gray-500">Ahorro neto</p>
+            <p class="mt-1 text-3xl font-bold {{ $ahorroNeto < 0 ? 'text-rojo' : 'text-gray-900' }}">
+                {{ $ahorroNeto < 0 ? '-' : '' }}${{ number_format(abs($ahorroNeto), 2) }}
+            </p>
+            <p class="mt-1 text-xs text-gray-500">
+                @if ($ingresos > 0)
+                    {{ round($ahorroNeto / $ingresos * 100, 1) }}% de tus ingresos ·
+                @endif
+                Abonado a metas: ${{ number_format($abonado, 2) }}
+            </p>
+        </div>
+    </div>
 
-                <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                    <h3 class="text-lg font-medium mb-4">Flujo de efectivo · {{ $anio }}</h3>
-                    <div class="relative h-72"><canvas id="graficaLineas"></canvas></div>
-                </div>
-            </div>
+    {{-- Gráficas --}}
+    <div class="mt-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="card p-6 lg:col-span-3">
+            <h2 class="text-lg font-bold mb-4">Ingresos vs. gastos (6 meses)</h2>
+            <div class="relative h-72"><canvas id="graficaFlujo"></canvas></div>
+        </div>
+
+        <div class="card p-6 lg:col-span-2">
+            <h2 class="text-lg font-bold mb-4 text-center">Gastos por categoría</h2>
+            @if ($pastel->isEmpty())
+                <p class="py-16 text-center text-gray-500">No hay gastos registrados en este mes.</p>
+            @else
+                <div class="relative h-72"><canvas id="graficaPastel"></canvas></div>
+            @endif
         </div>
     </div>
 
@@ -86,51 +67,18 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (!window.Chart) return;
 
-            const formato = (n) => '$' + Number(n).toLocaleString('es-MX', {
-                minimumFractionDigits: 2, maximumFractionDigits: 2,
-            });
+            const VERDE = '#1f7a5a', AMBAR = '#c47f1e', ROJO = '#b3372d', GRIS = '#6b7c74';
+            const dinero = (n) => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-            // Pastel: gastos por categoría
-            const nombres = @json($pastel->pluck('nombre'));
-            const totales = @json($pastel->pluck('total'));
-            const lienzoPastel = document.getElementById('graficaPastel');
-
-            if (lienzoPastel && totales.length) {
-                const suma = totales.reduce((a, b) => a + b, 0);
-
-                new Chart(lienzoPastel, {
-                    type: 'pie',
-                    data: {
-                        labels: nombres,
-                        datasets: [{
-                            data: totales,
-                            backgroundColor: nombres.map((_, i) => `hsl(${(i * 47) % 360} 65% 55%)`),
-                        }],
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { position: 'bottom' },
-                            tooltip: {
-                                callbacks: {
-                                    label: (ctx) => `${ctx.label}: ${formato(ctx.parsed)} (${(ctx.parsed / suma * 100).toFixed(1)}%)`,
-                                },
-                            },
-                        },
-                    },
-                });
-            }
-
-            // Líneas: flujo de efectivo del año
-            new Chart(document.getElementById('graficaLineas'), {
-                type: 'line',
+            // Barras (ingresos y gastos) con la línea del flujo neto
+            new Chart(document.getElementById('graficaFlujo'), {
                 data: {
-                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+                    labels: @json($etiquetas),
                     datasets: [
-                        { label: 'Ingresos', data: @json($ingresosMes), borderColor: '#15803d', backgroundColor: '#15803d', tension: 0.3 },
-                        { label: 'Gastos', data: @json($gastosMes), borderColor: '#b91c1c', backgroundColor: '#b91c1c', tension: 0.3 },
-                        { label: 'Neto', data: @json($netoMes), borderColor: '#1d4ed8', backgroundColor: '#1d4ed8', borderDash: [6, 4], tension: 0.3 },
+                        { type: 'bar', label: 'Ingresos', data: @json($ingresosSerie), backgroundColor: VERDE, borderRadius: 4 },
+                        { type: 'bar', label: 'Gastos', data: @json($gastosSerie), backgroundColor: AMBAR, borderRadius: 4 },
+                        { type: 'line', label: 'Neto', data: @json($netoSerie), borderColor: '#374151', backgroundColor: '#374151',
+                          borderDash: [6, 4], tension: 0.3, pointRadius: 3 },
                     ],
                 },
                 options: {
@@ -139,11 +87,39 @@
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
                         legend: { position: 'bottom' },
-                        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formato(ctx.parsed.y)}` } },
+                        tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${dinero(c.parsed.y)}` } },
                     },
                     scales: { y: { ticks: { callback: (v) => '$' + Number(v).toLocaleString('es-MX') } } },
                 },
             });
+
+            // Pastel (gastos por categoría)
+            const lienzo = document.getElementById('graficaPastel');
+            if (lienzo) {
+                const nombres = @json($pastel->pluck('nombre'));
+                const totales = @json($pastel->pluck('total'));
+                const suma = totales.reduce((a, b) => a + b, 0);
+
+                new Chart(lienzo, {
+                    type: 'pie',
+                    data: {
+                        labels: nombres,
+                        datasets: [{ data: totales, backgroundColor: [VERDE, AMBAR, ROJO, GRIS, '#3b82a0', '#8a6bb1'] }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: {
+                                callbacks: {
+                                    label: (c) => `${c.label}: ${dinero(c.parsed)} (${(c.parsed / suma * 100).toFixed(1)}%)`,
+                                },
+                            },
+                        },
+                    },
+                });
+            }
         });
     </script>
 </x-app-layout>

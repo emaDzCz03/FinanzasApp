@@ -34,12 +34,16 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'moneda' => ['required', 'in:MXN,USD,EUR'],
+            'zona_horaria' => ['nullable', 'timezone:all_with_bc'],
         ]);
 
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'moneda' => $request->moneda,
+            'zona_horaria' => $request->zona_horaria ?: 'America/Mexico_City',
         ]);
 
         event(new Registered($user));

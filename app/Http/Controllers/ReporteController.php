@@ -37,7 +37,7 @@ class ReporteController extends Controller
         $gastos = (float) ($totales['gasto'] ?? 0);
         $ahorroNeto = $ingresos - $gastos;
 
-        // 2. Gastos por categoría (pastel)
+        // 2. Gastos por categoría (pastel): las 5 mayores y el resto agrupado en "Otros"
         $gastosPorCategoria = $user->transacciones()
             ->where('tipo', 'gasto')
             ->whereBetween('fecha', $rangoMes)
@@ -49,7 +49,7 @@ class ReporteController extends Controller
             ->whereIn('id', $gastosPorCategoria->keys())
             ->pluck('nombre', 'id');
 
-        $pastel = $gastosPorCategoria
+        $ordenadas = $gastosPorCategoria
             ->map(fn ($total, $id) => [
                 'nombre' => $nombres[$id] ?? 'Sin categoría',
                 'total' => (float) $total,
@@ -57,30 +57,40 @@ class ReporteController extends Controller
             ->sortByDesc('total')
             ->values();
 
-        // 3. Flujo de efectivo del año (líneas)
-        $inicioAnio = Carbon::create($anio, 1, 1, 0, 0, 0, $zona);
-        $finAnio = $inicioAnio->copy()->endOfYear();
+        $pastel = $ordenadas->take(5);
+        $resto = $ordenadas->slice(5)->sum('total');
+        if ($resto > 0) {
+            $pastel->push(['nombre' => 'Otros', 'total' => (float) $resto]);
+        }
 
-        $ingresosMes = array_fill(1, 12, 0.0);
-        $gastosMes = array_fill(1, 12, 0.0);
+        // 3. Ingresos vs. gastos de los últimos 6 meses, terminando en el mes elegido
+        $primerMes = $inicioMes->copy()->subMonthsNoOverflow(5);
+
+        $meses6 = [];
+        for ($i = 0; $i < 6; $i++) {
+            $m = $primerMes->copy()->addMonthsNoOverflow($i);
+            $meses6[$m->format('Y-m')] = [
+                'etiqueta' => mb_convert_case($m->locale('es')->translatedFormat('M'), MB_CASE_TITLE),
+                'ingresos' => 0.0,
+                'gastos' => 0.0,
+            ];
+        }
 
         $user->transacciones()
-            ->whereBetween('fecha', [$inicioAnio->copy()->utc(), $finAnio->copy()->utc()])
+            ->whereBetween('fecha', [$primerMes->copy()->utc(), $finMes->copy()->utc()])
             ->get(['tipo', 'monto', 'fecha'])
-            ->each(function ($t) use (&$ingresosMes, &$gastosMes, $zona) {
-                $m = $t->fecha->copy()->timezone($zona)->month;
+            ->each(function ($t) use (&$meses6, $zona) {
+                $clave = $t->fecha->copy()->timezone($zona)->format('Y-m');
 
-                if ($t->tipo === 'ingreso') {
-                    $ingresosMes[$m] += (float) $t->monto;
-                } else {
-                    $gastosMes[$m] += (float) $t->monto;
+                if (! isset($meses6[$clave])) {
+                    return;
                 }
+
+                $campo = $t->tipo === 'ingreso' ? 'ingresos' : 'gastos';
+                $meses6[$clave][$campo] += (float) $t->monto;
             });
 
-        $netoMes = [];
-        foreach (range(1, 12) as $m) {
-            $netoMes[] = round($ingresosMes[$m] - $gastosMes[$m], 2);
-        }
+        $serie = collect($meses6)->values();
 
         // 4. Dinero abonado a metas de ahorro en el mes (informativo)
         $abonado = (float) AbonoMeta::whereHas('meta', fn ($q) => $q->where('user_id', $user->id))
@@ -95,9 +105,10 @@ class ReporteController extends Controller
             'ahorroNeto' => $ahorroNeto,
             'abonado' => $abonado,
             'pastel' => $pastel,
-            'ingresosMes' => array_values($ingresosMes),
-            'gastosMes' => array_values($gastosMes),
-            'netoMes' => $netoMes,
+            'etiquetas' => $serie->pluck('etiqueta'),
+            'ingresosSerie' => $serie->pluck('ingresos')->map(fn ($v) => round($v, 2)),
+            'gastosSerie' => $serie->pluck('gastos')->map(fn ($v) => round($v, 2)),
+            'netoSerie' => $serie->map(fn ($f) => round($f['ingresos'] - $f['gastos'], 2)),
         ]);
     }
 }

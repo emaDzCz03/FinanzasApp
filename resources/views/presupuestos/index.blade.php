@@ -1,85 +1,72 @@
 @php
     $meses = [1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril', 5 => 'Mayo', 6 => 'Junio',
               7 => 'Julio', 8 => 'Agosto', 9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'];
-    $moneda = auth()->user()->moneda;
 @endphp
 
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Presupuestos</h2>
+    <x-slot name="header">Presupuestos de {{ mb_strtolower($meses[$mes]) }}</x-slot>
+    <x-slot name="actions">
+        <a href="{{ route('presupuestos.create') }}" class="btn-primary">+ Nuevo presupuesto</a>
     </x-slot>
 
-    <div class="py-12">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <p class="text-sm text-gray-600">
+            <span class="text-brand font-medium">Verde</span>: dentro del límite ·
+            <span class="text-ambar font-medium">Ámbar</span>: al 100% ·
+            <span class="text-rojo font-medium">Rojo</span>: excedido
+        </p>
 
-                @if (session('status'))
-                    <div class="mb-4 p-3 bg-green-100 text-green-800 rounded">{{ session('status') }}</div>
-                @endif
+        <form method="GET" action="{{ route('presupuestos.index') }}" class="flex items-center gap-2">
+            <select name="mes" class="field !w-auto py-2" aria-label="Mes">
+                @foreach ($meses as $num => $nombre)
+                    <option value="{{ $num }}" @selected($mes == $num)>{{ $nombre }}</option>
+                @endforeach
+            </select>
+            <input type="number" name="anio" value="{{ $anio }}" class="field !w-24 py-2" aria-label="Año">
+            <button type="submit" class="btn-outline py-2">Ver</button>
+        </form>
+    </div>
 
-                {{-- Selector de mes --}}
-                <form method="GET" action="{{ route('presupuestos.index') }}" class="flex flex-wrap items-end gap-3 mb-6">
-                    <div>
-                        <x-input-label for="mes" value="Mes" />
-                        <select id="mes" name="mes" class="block border-gray-300 rounded-md shadow-sm">
-                            @foreach ($meses as $num => $nombre)
-                                <option value="{{ $num }}" @selected($mes == $num)>{{ $nombre }}</option>
-                            @endforeach
-                        </select>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        @forelse ($presupuestos as $p)
+            @php
+                $limite = (float) $p->monto_limite;
+                $estado = $p->gastado > $limite ? 'rojo' : ($p->gastado >= $limite ? 'ambar' : 'verde');
+                $barra = ['verde' => 'bg-brand', 'ambar' => 'bg-ambar', 'rojo' => 'bg-rojo'][$estado];
+                $texto = ['verde' => 'text-brand', 'ambar' => 'text-ambar', 'rojo' => 'text-rojo'][$estado];
+            @endphp
+
+            <div class="card p-5">
+                <div class="flex items-baseline justify-between gap-3">
+                    <h3 class="font-bold">{{ $p->categoria->nombre }}</h3>
+                    <p class="text-sm text-gray-600">${{ number_format($p->gastado, 2) }} de ${{ number_format($limite, 2) }}</p>
+                </div>
+
+                <div class="mt-3 h-2.5 w-full rounded-full bg-track overflow-hidden">
+                    <div class="{{ $barra }} h-full rounded-full" style="width: {{ min(100, $p->porcentaje) }}%"></div>
+                </div>
+
+                <div class="mt-2 flex items-center justify-between">
+                    <p class="text-sm font-medium {{ $texto }}">
+                        {{ $p->porcentaje }}% utilizado
+                        @if ($estado === 'rojo')
+                            · excedido por ${{ number_format($p->gastado - $limite, 2) }}
+                        @endif
+                    </p>
+
+                    <div class="flex gap-3 text-xs">
+                        <a href="{{ route('presupuestos.edit', $p) }}" class="text-gray-500 hover:text-brand">Editar</a>
+                        <form action="{{ route('presupuestos.destroy', $p) }}" method="POST"
+                              onsubmit="return confirm('¿Eliminar este presupuesto?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="text-gray-500 hover:text-rojo">Eliminar</button>
+                        </form>
                     </div>
-                    <div>
-                        <x-input-label for="anio" value="Año" />
-                        <x-text-input id="anio" name="anio" type="number" class="block w-28" :value="$anio" />
-                    </div>
-                    <x-primary-button>Ver</x-primary-button>
-                    <a href="{{ route('presupuestos.create') }}"
-                       class="ml-auto px-4 py-2 bg-gray-800 text-white rounded">Nuevo presupuesto</a>
-                </form>
-
-                <h3 class="text-lg font-medium mb-4">{{ $meses[$mes] }} {{ $anio }}</h3>
-
-                @forelse ($presupuestos as $p)
-                    @php
-                        $ancho = min(100, $p->porcentaje);
-                        $color = $p->porcentaje >= 100 ? 'bg-red-600' : ($p->porcentaje >= 80 ? 'bg-yellow-500' : 'bg-green-600');
-                    @endphp
-
-                    <div class="mb-6 border rounded p-4">
-                        <div class="flex justify-between items-start mb-2">
-                            <div>
-                                <p class="font-medium">{{ $p->categoria->nombre }}</p>
-                                <p class="text-sm text-gray-600">
-                                    ${{ number_format($p->gastado, 2) }} de ${{ number_format($p->monto_limite, 2) }} {{ $moneda }}
-                                </p>
-                            </div>
-                            <div class="text-right text-sm">
-                                <a href="{{ route('presupuestos.edit', $p) }}" class="text-blue-600 mr-3">Editar</a>
-                                <form action="{{ route('presupuestos.destroy', $p) }}" method="POST" class="inline"
-                                      onsubmit="return confirm('¿Eliminar este presupuesto?')">
-                                    @csrf @method('DELETE')
-                                    <button class="text-red-600">Eliminar</button>
-                                </form>
-                            </div>
-                        </div>
-
-                        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
-                            <div class="{{ $color }} h-4" style="width: {{ $ancho }}%"></div>
-                        </div>
-
-                        <p class="mt-1 text-sm font-medium
-                            {{ $p->porcentaje >= 100 ? 'text-red-700' : ($p->porcentaje >= 80 ? 'text-yellow-700' : 'text-gray-600') }}">
-                            {{ $p->porcentaje }}% consumido
-                            @if ($p->porcentaje >= 100)
-                                · Excedido por ${{ number_format($p->gastado - $p->monto_limite, 2) }}
-                            @elseif ($p->porcentaje >= 80)
-                                · Cerca del límite
-                            @endif
-                        </p>
-                    </div>
-                @empty
-                    <p class="text-gray-500">No tienes presupuestos para este mes.</p>
-                @endforelse
+                </div>
             </div>
-        </div>
+        @empty
+            <p class="text-gray-500 md:col-span-2">No tienes presupuestos para este mes.</p>
+        @endforelse
     </div>
 </x-app-layout>

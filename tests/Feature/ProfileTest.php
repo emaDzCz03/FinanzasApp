@@ -30,6 +30,8 @@ class ProfileTest extends TestCase
             ->patch('/profile', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'moneda' => 'MXN',
+                'zona_horaria' => 'America/Mexico_City',
             ]);
 
         $response
@@ -52,6 +54,8 @@ class ProfileTest extends TestCase
             ->patch('/profile', [
                 'name' => 'Test User',
                 'email' => $user->email,
+                'moneda' => 'MXN',
+                'zona_horaria' => 'America/Mexico_City',
             ]);
 
         $response

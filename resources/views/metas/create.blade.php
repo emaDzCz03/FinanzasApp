@@ -1,18 +1,15 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Nueva meta de ahorro</h2>
-    </x-slot>
+    <x-slot name="header">Nueva meta de ahorro</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-xl mx-auto sm:px-6 lg:px-8 bg-white shadow-sm sm:rounded-lg p-6">
-            <form method="POST" action="{{ route('metas.store') }}">
-                @csrf
-                @include('metas._form')
-                <div class="mt-6 flex gap-3">
-                    <x-primary-button>Guardar</x-primary-button>
-                    <a href="{{ route('metas.index') }}" class="py-2 text-gray-600">Cancelar</a>
-                </div>
-            </form>
-        </div>
+    <div class="card p-6 max-w-xl">
+        <form method="POST" action="{{ route('metas.store') }}">
+            @csrf
+            @include('metas._form')
+
+            <div class="mt-6 flex gap-3">
+                <x-primary-button class="flex-1">Guardar</x-primary-button>
+                <a href="{{ route('metas.index') }}" class="btn-outline">Cancelar</a>
+            </div>
+        </form>
     </div>
 </x-app-layout>

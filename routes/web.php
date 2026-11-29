@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\TransaccionController;
 use App\Http\Controllers\PresupuestoController;
+use App\Http\Controllers\MetaAhorroController;
+use App\Http\Controllers\AbonoMetaController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -18,6 +20,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+
+    Route::resource('metas', MetaAhorroController::class);
+
+    Route::post('metas/{meta}/abonos', [AbonoMetaController::class, 'store'])->name('metas.abonos.store');
+    Route::delete('metas/{meta}/abonos/{abono}', [AbonoMetaController::class, 'destroy'])->name('metas.abonos.destroy');
 
 });
 

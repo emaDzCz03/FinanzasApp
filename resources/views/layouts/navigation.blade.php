@@ -27,6 +27,9 @@
             <x-nav-link :href="route('presupuestos.index')" :active="request()->routeIs('presupuestos.*')">
                 Presupuestos
             </x-nav-link>
+            <x-nav-link :href="route('metas.index')" :active="request()->routeIs('metas.*')">
+    Metas
+</x-nav-link>
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">

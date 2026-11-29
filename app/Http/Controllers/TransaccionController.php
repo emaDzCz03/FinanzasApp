@@ -37,7 +37,9 @@ class TransaccionController extends Controller
     public function store(TransaccionRequest $request)
     {
         $user = $request->user();
-        $transaccion = $user->transacciones()->create($request->validated());
+        // store
+$transaccion = $user->transacciones()->create($request->datos());
+
 
         $mensaje = 'Transacción registrada correctamente.';
         $alerta = null;
@@ -79,8 +81,9 @@ class TransaccionController extends Controller
     public function update(TransaccionRequest $request, Transaccion $transaccion)
     {
         Gate::authorize('update', $transaccion);
-
-        $transaccion->update($request->validated());
+        
+// update
+$transaccion->update($request->datos());
 
         return redirect()->route('transacciones.index')
             ->with('status', 'Transacción actualizada.');

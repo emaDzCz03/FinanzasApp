@@ -68,7 +68,7 @@
                         <tbody>
                             @forelse ($transacciones as $t)
                                 <tr class="border-b">
-                                    <td class="py-2">{{ $t->fecha->format('d/m/Y H:i') }}</td>
+                                    <td class="py-2">{{ $t->fecha->timezone(auth()->user()->zona_horaria)->format('d/m/Y H:i') }}</td>
                                     <td>{{ $t->categoria->nombre }}</td>
                                     <td class="text-gray-600">{{ $t->descripcion ?? '—' }}</td>
                                     <td

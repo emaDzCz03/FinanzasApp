@@ -1,7 +1,10 @@
 @php
     $tipoActual = old('tipo', $transaccion->tipo ?? 'gasto');
     $categoriaActual = old('categoria_id', $transaccion->categoria_id ?? '');
-    $fechaActual = old('fecha', isset($transaccion) ? $transaccion->fecha->format('Y-m-d\TH:i') : now()->format('Y-m-d\TH:i'));
+    $zona = auth()->user()->zona_horaria;
+$fechaActual = old('fecha', isset($transaccion)
+    ? $transaccion->fecha->timezone($zona)->format('Y-m-d\TH:i')
+    : now($zona)->format('Y-m-d\TH:i'));
 @endphp
 
 <div x-data="{

@@ -12,8 +12,8 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
+                    <x-nav-link :href="route('reportes.index')" :active="request()->routeIs('reportes.*')">
+                        Reportes
                     </x-nav-link>
                 </div>
             </div>
@@ -28,8 +28,8 @@
                 Presupuestos
             </x-nav-link>
             <x-nav-link :href="route('metas.index')" :active="request()->routeIs('metas.*')">
-    Metas
-</x-nav-link>
+                Metas
+            </x-nav-link>
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">

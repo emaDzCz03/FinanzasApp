@@ -7,14 +7,15 @@ use App\Http\Controllers\TransaccionController;
 use App\Http\Controllers\PresupuestoController;
 use App\Http\Controllers\MetaAhorroController;
 use App\Http\Controllers\AbonoMetaController;
+use App\Http\Controllers\ReporteController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', fn () => redirect()->route('reportes.index'))
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -26,6 +27,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('metas/{meta}/abonos', [AbonoMetaController::class, 'store'])->name('metas.abonos.store');
     Route::delete('metas/{meta}/abonos/{abono}', [AbonoMetaController::class, 'destroy'])->name('metas.abonos.destroy');
+
+
+    Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index');
 
 });
 
